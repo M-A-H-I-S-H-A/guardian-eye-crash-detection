@@ -104,12 +104,38 @@ Crash is detected when:
 
 ### 8. Real-Time Alert System
 
-Using Twilio WhatsApp API:
-- Sends alert message
-- Includes:
-  - 📸 Crash image
-  - 📍 Location (Anna Salai - simulated)
-  - 📊 Confidence score
+The system is designed to notify emergency responders instantly upon detecting a crash.
+
+#### 🔹 Real-World Design
+- Intended integration with official emergency services  
+- Example: Tamil Nadu Police Emergency Number  
+  📞 +91 949811191  
+
+👉 In a real deployment, alerts would be routed directly to authorized emergency response systems.
+
+---
+
+#### 🔹 Current Implementation (Prototype)
+- Uses Twilio WhatsApp API  
+- Sends alerts to a **registered individual number** for demonstration  
+
+Each alert includes:
+- 📸 Crash image (visual evidence)
+- 📍 Location: Anna Salai (Simulated)
+- 📊 Confidence score
+
+---
+
+#### 🔹 Why WhatsApp?
+- Faster delivery than SMS  
+- Supports rich media (images)  
+- Widely accessible  
+
+---
+
+👉 This ensures the system is:
+- Real-world ready ✅  
+- Demo-friendly ✅  
 
 ---
 
