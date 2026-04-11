@@ -1,0 +1,55 @@
+const express = require("express");
+const cors = require("cors");
+const twilio = require("twilio");
+
+const app = express();
+app.use(cors());
+app.use(express.json({ limit: "10mb" }));
+
+const cloudinary = require("cloudinary").v2;
+
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD,
+    api_key: process.env.CLOUDINARY_KEY,
+    api_secret: process.env.CLOUDINARY_SECRET
+});
+
+require("dotenv").config();
+
+const client = twilio(
+  process.env.TWILIO_SID,
+  process.env.TWILIO_AUTH
+);
+
+app.post("/send-alert", async (req, res) => {
+    const { confidence, image } = req.body;
+
+    try {
+        // Upload image to Cloudinary
+        const upload = await cloudinary.uploader.upload(image, {
+    resource_type: "image"
+});
+
+        const imageUrl = upload.secure_url;
+
+        // Send WhatsApp message with IMAGE
+        await client.messages.create({
+            body: `🚨 Accident Detected!
+
+Confidence: ${confidence}%
+Location: Anna Salai (Simulated)`,
+
+            mediaUrl: [imageUrl],
+
+            from: "whatsapp:+14155238886",
+            to: "whatsapp:+916382286998"
+        });
+
+        res.send({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.send({ success: false });
+    }
+});
+
+app.listen(3000, () => console.log("Server running on port 3000"));

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Guardian Eye — Crash Detection</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="14" stroke="#00d4ff" stroke-width="2"/>
+          <circle cx="16" cy="16" r="7" fill="#00d4ff" opacity="0.15"/>
+          <circle cx="16" cy="16" r="3" fill="#00d4ff"/>
+          <line x1="16" y1="2" x2="16" y2="8" stroke="#00d4ff" stroke-width="1.5"/>
+          <line x1="16" y1="24" x2="16" y2="30" stroke="#00d4ff" stroke-width="1.5"/>
+          <line x1="2" y1="16" x2="8" y2="16" stroke="#00d4ff" stroke-width="1.5"/>
+          <line x1="24" y1="16" x2="30" y2="16" stroke="#00d4ff" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div>
+        <span class="logo-text">GUARDIAN EYE</span>
+        <span class="logo-sub">AI CRASH DETECTION SYSTEM v2.0</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <!-- [PART 3: STATUS INDICATORS] Location placeholder -->
+      <div class="location-badge">
+        <svg viewBox="0 0 16 16" fill="none" width="12" height="12"><circle cx="8" cy="6" r="3" stroke="#00d4ff" stroke-width="1.5"/><path d="M8 2C5.79 2 4 3.79 4 6c0 3.5 4 8 4 8s4-4.5 4-8c0-2.21-1.79-4-4-4z" stroke="#00d4ff" stroke-width="1.2"/></svg>
+        Location: Anna Salai (Simulated)
+      </div>
+      <div class="header-status">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="status-label" id="statusLabel">OFFLINE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT: 3 columns on wide screen -->
+  <main>
+
+    <!-- LEFT: VIDEO + CANVAS -->
+    <section class="video-panel">
+      <div class="panel-label">CCTV FEED — CAMERA 04 / ANNA SALAI</div>
+
+      <div class="video-wrapper" id="videoWrapper">
+        <!-- Upload state -->
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="4" width="40" height="40" rx="4" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <circle cx="24" cy="20" r="6" stroke="#00d4ff" stroke-width="1.5"/>
+              <path d="M10 38c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="upload-title">UPLOAD CCTV FOOTAGE</p>
+          <p class="upload-sub">Simulated feed for crash detection demo</p>
+          <label class="upload-btn" for="videoInput">SELECT VIDEO FILE</label>
+          <input type="file" id="videoInput" accept="video/*" hidden />
+        </div>
+
+        <!-- Video + overlay canvas -->
+        <video id="videoEl" playsinline muted style="display:none"></video>
+        <canvas id="overlayCanvas" style="display:none"></canvas>
+
+        <!-- Scanline overlay -->
+        <div class="scanline"></div>
+        <!-- Corner brackets -->
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+      </div>
+
+      <!-- Video controls -->
+      <div class="video-controls" id="videoControls" style="display:none">
+        <button id="playBtn" class="ctrl-btn">▶ PLAY</button>
+        <button id="restartBtn" class="ctrl-btn">↺ RESTART</button>
+        <div class="ctrl-info" id="frameInfo">TIME: 0.00s</div>
+      </div>
+    </section>
+
+    <!-- MIDDLE: STATS + LOG -->
+    <section class="info-panel">
+
+      <!-- Model status -->
+      <div class="info-card" id="modelCard">
+        <div class="card-header">MODEL STATUS</div>
+        <div class="card-body">
+          <div class="stat-row">
+            <span class="stat-key">Engine</span>
+            <span class="stat-val" id="modelEngine">—</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">Status</span>
+            <span class="stat-val" id="modelStatus">Loading...</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">Keypoints</span>
+            <span class="stat-val" id="keypointCount">—</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">FPS</span>
+            <span class="stat-val" id="fpsVal">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- [PART 3: STATUS INDICATORS] Live detection stats -->
+      <div class="info-card" id="detectionCard">
+        <div class="card-header">LIVE DETECTION</div>
+        <div class="card-body">
+          <div class="stat-row">
+            <span class="stat-key">Person Detected</span>
+            <div class="stat-indicator-wrap">
+              <span class="indicator-dot" id="dotPerson"></span>
+              <span class="stat-val" id="personDetected">—</span>
+            </div>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">Posture</span>
+            <div class="stat-indicator-wrap">
+              <span class="indicator-dot" id="dotPosture"></span>
+              <span class="stat-val" id="postureVal">—</span>
+            </div>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">Movement</span>
+            <div class="stat-indicator-wrap">
+              <span class="indicator-dot" id="dotMovement"></span>
+              <span class="stat-val" id="movementVal">—</span>
+            </div>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">Body Angle</span>
+            <span class="stat-val" id="angleVal">—</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">Avg Displacement</span>
+            <span class="stat-val" id="displacementVal">—</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key">Motionless For</span>
+            <span class="stat-val" id="motionlessTime">—</span>
+          </div>
+          <!-- [PART 1 FIX C: CONFIDENCE] Confidence with breakdown bar -->
+          <div class="stat-row">
+            <span class="stat-key">Confidence</span>
+            <div class="stat-indicator-wrap">
+              <span class="indicator-dot" id="dotConfidence"></span>
+              <span class="stat-val" id="confidenceVal">—</span>
+            </div>
+          </div>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-bar" id="confidenceBar"></div>
+            <div class="confidence-segments">
+              <span>Posture</span><span>Movement</span><span>Stability</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log -->
+      <div class="info-card log-card">
+        <div class="card-header">DETECTION LOG</div>
+        <div class="log-body" id="logBody">
+          <div class="log-entry init">[ SYS ] Guardian Eye initializing...</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT: ALERT PANEL + SNAPSHOT -->
+    <!-- [PART 2: ALERT SYSTEM] Alert panel -->
+    <section class="alert-panel" id="alertPanel">
+
+      <!-- Alert box -->
+      <div class="alert-box" id="alertBox">
+        <div class="alert-header">
+          <div class="alert-blink"></div>
+          🚨 CRASH DETECTED!
+        </div>
+        <div class="alert-body">
+          <div class="alert-row">
+            <span>Camera</span><span>CAM-04 / Anna Salai</span>
+          </div>
+          <div class="alert-row">
+            <span>Confidence</span><span id="alertConfidence">—</span>
+          </div>
+          <div class="alert-row">
+            <span>Reason</span><span id="alertReason">—</span>
+          </div>
+          <div class="alert-row">
+            <span>Location</span><span>Anna Salai (Simulated)</span>
+          </div>
+          <div class="alert-row">
+            <span>GPS</span><span>13.0600° N, 80.2492° E</span>
+          </div>
+          <div class="alert-row">
+            <span>Time</span><span id="alertTime">—</span>
+          </div>
+          <div class="alert-action">
+            📲 WHATSAPP ALERT → +91 638228698
+          </div>
+        </div>
+      </div>
+
+      <!-- [PART 2: CAPTURE SNAPSHOT] Snapshot preview box -->
+      <div class="snapshot-card" id="snapshotCard">
+        <div class="card-header">
+          CRASH SNAPSHOT
+          <button class="snapshot-download-btn" id="downloadBtn" title="Download snapshot">⬇ SAVE</button>
+        </div>
+        <div class="snapshot-body">
+          <canvas id="snapshotCanvas"></canvas>
+          <div class="snapshot-placeholder" id="snapshotPlaceholder">
+            <svg viewBox="0 0 48 48" fill="none" width="40" height="40"><rect x="6" y="10" width="36" height="28" rx="3" stroke="#4a6a80" stroke-width="1.5"/><circle cx="24" cy="24" r="6" stroke="#4a6a80" stroke-width="1.5"/><circle cx="36" cy="14" r="2" fill="#4a6a80"/></svg>
+            <span>Snapshot captured on crash</span>
+          </div>
+        </div>
+        <div class="snapshot-meta" id="snapshotMeta" style="display:none">
+          <span id="snapshotTime">—</span>
+          <span id="snapshotConf">—</span>
+        </div>
+      </div>
+
+      <!-- Score breakdown card — shown after crash -->
+      <div class="info-card score-card" id="scoreCard" style="display:none">
+        <div class="card-header">CONFIDENCE BREAKDOWN</div>
+        <div class="card-body">
+          <div class="score-row">
+            <span class="score-label">Horizontal Posture</span>
+            <div class="score-bar-wrap">
+              <div class="score-bar posture-bar" id="scorePosture"></div>
+            </div>
+            <span class="score-pts" id="ptsPosture">+0%</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">No Movement (2s+)</span>
+            <div class="score-bar-wrap">
+              <div class="score-bar movement-bar" id="scoreMovement"></div>
+            </div>
+            <span class="score-pts" id="ptsMovement">+0%</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">Detection Stability</span>
+            <div class="score-bar-wrap">
+              <div class="score-bar stability-bar" id="scoreStability"></div>
+            </div>
+            <span class="score-pts" id="ptsStability">+0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Standby message when no crash -->
+      <div class="standby-msg" id="standbyMsg">
+        <svg viewBox="0 0 48 48" fill="none" width="40" height="40">
+          <circle cx="24" cy="24" r="20" stroke="#4a6a80" stroke-width="1.5"/>
+          <path d="M24 14v10l6 4" stroke="#4a6a80" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span>Alert panel standby</span>
+        <span class="standby-sub">Will activate on crash detection</span>
+      </div>
+
+      <!-- [FALLBACK] Guaranteed crash result display — shown on crash regardless of other features -->
+      <div id="fallbackResult" style="display:none"></div>
+
+    </section>
+
+  </main>
+
+  <!-- [PART 2: SIMULATE NOTIFICATION] Overlay popup for crash alert -->
+  <div class="crash-popup" id="crashPopup">
+    <div class="popup-inner">
+      <div class="popup-icon">🚨</div>
+      <div class="popup-title">CRASH DETECTED</div>
+      <div class="popup-conf" id="popupConf">Confidence: —</div>
+      <div class="popup-loc">📍 Anna Salai (Simulated)</div>
+      <button class="popup-close" id="popupClose">ACKNOWLEDGE</button>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
