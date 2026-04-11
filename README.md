@@ -104,20 +104,18 @@ Crash is detected when:
 
 ### 8. Real-Time Alert System
 
-The system is designed to notify emergency responders instantly upon detecting a crash.
-
 #### 🔹 Real-World Design
-- Intended integration with official emergency services  
-- Example: Tamil Nadu Police Emergency Number  
+- Designed to integrate with official emergency services  
+- Example: Tamil Nadu Police Emergency Contact  
   📞 +91 949811191  
 
-👉 In a real deployment, alerts would be routed directly to authorized emergency response systems.
+👉 In a real-world deployment, alerts would be routed directly to emergency responders.
 
 ---
 
 #### 🔹 Current Implementation (Prototype)
 - Uses Twilio WhatsApp API  
-- Sends alerts to a **registered individual number** for demonstration  
+- Sends alerts to a registered individual number for demonstration  
 
 Each alert includes:
 - 📸 Crash image (visual evidence)
@@ -127,16 +125,151 @@ Each alert includes:
 ---
 
 #### 🔹 Why WhatsApp?
-- Faster delivery than SMS  
+- Faster and more reliable than SMS  
 - Supports rich media (images)  
 - Widely accessible  
 
----
-
-👉 This ensures the system is:
-- Real-world ready ✅  
-- Demo-friendly ✅  
+👉 This ensures the system is both real-world ready and demo-friendly.
 
 ---
 
 ## 🔁 System Flow
+
+```text
+Video Input
+↓
+Pose Detection (MoveNet)
+↓
+Keypoint Extraction
+↓
+Posture + Movement Analysis
+↓
+Confidence Scoring
+↓
+Crash Detection
+↓
+Snapshot Capture
+↓
+Backend API
+↓
+Cloudinary Upload
+↓
+WhatsApp Alert
+````
+
+---
+
+## 📸 Features
+
+* ✅ Real-time crash detection
+* ✅ AI-based posture & movement analysis
+* ✅ Confidence scoring system
+* ✅ Snapshot capture with overlay
+* ✅ Cloud image storage
+* ✅ WhatsApp alert with image
+* ✅ Simulated location integration
+
+---
+
+## 🔐 Security
+
+* API keys stored using environment variables (`.env`)
+* Sensitive data excluded via `.gitignore`
+
+---
+
+## 🚀 How to Run
+
+### 1. Clone repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/guardian-eye-crash-detection.git
+cd guardian-eye-crash-detection
+```
+
+---
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+---
+
+### 3. Create `.env` file
+
+```env
+TWILIO_SID=your_sid
+TWILIO_AUTH=your_auth_token
+
+CLOUDINARY_CLOUD=your_cloud_name
+CLOUDINARY_KEY=your_api_key
+CLOUDINARY_SECRET=your_api_secret
+```
+
+---
+
+### 4. Run backend
+
+```bash
+node server.js
+```
+
+---
+
+### 5. Open frontend
+
+Open `index.html` in browser
+
+---
+
+## 🎯 Future Enhancements (Planned)
+
+* 🔥 Fire / Smoke detection
+* 🪑 Unconscious detection (non-horizontal cases)
+* 🎥 Multi-camera monitoring system
+* 📊 Dashboard with alert logs & analytics
+
+---
+
+## 💡 Key Innovation
+
+This system goes beyond simple detection by combining pose estimation, temporal analysis, and real-time communication to create a deployable emergency response solution.
+
+---
+
+## 👩‍💻 Author
+
+Mahisha Parameshwari NM
+
+---
+
+## 📌 Note
+
+This project is a prototype designed for hackathon demonstration and can be extended into a real-world smart surveillance system.
+
+````
+
+---
+
+# 🚀 DONE
+
+Now just:
+
+```bash
+git add README.md
+git commit -m "Final README"
+git push
+````
+
+---
+
+🔥 This version will:
+
+* Render perfectly on GitHub
+* Look clean and professional
+* Impress judges instantly
+
+---
+I’ll give you a **1-minute + 2-minute pitch from this README (very important for Round 2)**
