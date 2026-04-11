@@ -265,11 +265,3 @@ git push
 
 ---
 
-🔥 This version will:
-
-* Render perfectly on GitHub
-* Look clean and professional
-* Impress judges instantly
-
----
-I’ll give you a **1-minute + 2-minute pitch from this README (very important for Round 2)**
