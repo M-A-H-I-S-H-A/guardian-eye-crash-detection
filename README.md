@@ -1,193 +1,111 @@
-# 🚨 Guardian Eye — AI Crash Detection System
+# 👁️ Guardian Eye — AI Crash Detection System
 
-## 📌 Overview
-Guardian Eye is a real-time AI-powered accident detection system that analyzes CCTV footage to identify potential crashes and automatically trigger emergency alerts with visual evidence.
+> Real-time road accident detection using computer vision, pose estimation, and instant WhatsApp alerting — running entirely in the browser.
 
----
-
-## 🎯 Problem Statement
-Road accidents often go unnoticed in real-time due to lack of continuous monitoring. Delayed response leads to preventable fatalities.
-
-👉 This system aims to:
-- Detect accidents automatically
-- Verify them intelligently
-- Alert responders instantly
+![Status](https://img.shields.io/badge/status-live-brightgreen)
+![Model](https://img.shields.io/badge/model-MoveNet%20Lightning-00d4ff)
+![Stack](https://img.shields.io/badge/stack-Node.js%20%2B%20TensorFlow.js-blue)
+![Deploy](https://img.shields.io/badge/deployed%20on-Render-purple)
 
 ---
 
-## 🧠 Tech Stack
+## 📸 Preview
 
-### Frontend
-- HTML, CSS, JavaScript
-- Canvas API for visualization
-
-### AI / ML
-- TensorFlow.js
-- MoveNet (SinglePose Lightning model)
-
-### Backend
-- Node.js
-- Express.js
-
-### Cloud & APIs
-- Cloudinary (image hosting)
-- Twilio WhatsApp API (real-time alerts)
+> Guardian Eye monitors up to 4 CCTV feeds simultaneously, detects crash posture using AI skeleton tracking, and dispatches a WhatsApp alert with a snapshot — all in real time.
 
 ---
 
-## 🤖 How It Works
+## ✨ Features
 
-### 1. Video Input
-- User uploads CCTV-style video
-- Frames are processed in real-time
-
----
-
-### 2. Pose Detection (AI Layer)
-- MoveNet model extracts **17 body keypoints**
-- Each keypoint has:
-  - (x, y) position
-  - confidence score
-
----
-
-### 3. Crash Detection Logic
-
-#### ✅ Posture Detection
-- Calculates angle between shoulders and hips
-- Detects if body is **horizontal**
-
-#### ✅ Movement Detection
-- Tracks keypoint displacement across frames
-- Determines if person is **still or active**
-
-#### ✅ Motionless Duration
-- Measures how long person remains still
+| Feature | Description |
+|---|---|
+| 🎥 **4-Camera Parallel Detection** | Each camera runs its own independent MoveNet detector and RAF loop |
+| 🧍 **Pose Estimation** | MoveNet Lightning — 17 keypoints tracked per person |
+| 📐 **Angle-Based Posture Analysis** | Body angle < 35° = horizontal = crash posture |
+| 🛑 **Motionless Detection** | Smoothed over 8-frame buffer — 1.5s still triggers alert |
+| 🔥 **Fire Detection** | Pixel-level red/orange color analysis on canvas |
+| 🪑 **Unconscious Person Detection** | Upright + motionless for 2s+ triggers alert |
+| 📊 **Confidence Scoring** | Posture (+50%) + Movement (+40%) + Stability (+10%) |
+| 📸 **Crash Snapshot** | Auto-captures frame with overlay, watermark, downloadable |
+| 📲 **WhatsApp Alert** | Sends snapshot + details via Twilio + Cloudinary |
+| 🔄 **Auto-Reset** | System resumes monitoring 8 seconds after alert |
 
 ---
 
-### 4. Confidence Scoring
+## 🧠 How It Works
 
-Custom scoring system:
-
-- +50% → Horizontal posture  
-- +40% → No movement  
-- +10% → Detection stability  
-
-👉 Final score: **0–95%**
-
----
-
-### 5. Crash Trigger
-
-Crash is detected when:
-- Horizontal posture
-- No movement
-- Motionless duration exceeded
-- Confidence ≥ threshold
-
----
-
-### 6. Snapshot Capture
-- Captures frame at crash moment
-- Adds overlay (bounding box + label)
-- Converts to base64 image
-
----
-
-### 7. Backend Processing
-- Receives crash data via API
-- Uploads image to Cloudinary
-- Generates public image URL
-
----
-
-### 8. Real-Time Alert System
-
-#### 🔹 Real-World Design
-- Designed to integrate with official emergency services  
-- Example: Tamil Nadu Police Emergency Contact  
-  📞 +91 949811191  
-
-👉 In a real-world deployment, alerts would be routed directly to emergency responders.
-
----
-
-#### 🔹 Current Implementation (Prototype)
-- Uses Twilio WhatsApp API  
-- Sends alerts to a registered individual number for demonstration  
-
-Each alert includes:
-- 📸 Crash image (visual evidence)
-- 📍 Location: Anna Salai (Simulated)
-- 📊 Confidence score
-
----
-
-#### 🔹 Why WhatsApp?
-- Faster and more reliable than SMS  
-- Supports rich media (images)  
-- Widely accessible  
-
-👉 This ensures the system is both real-world ready and demo-friendly.
-
----
-
-## 🔁 System Flow
-
-```text
-Video Input
-↓
-Pose Detection (MoveNet)
-↓
-Keypoint Extraction
-↓
-Posture + Movement Analysis
-↓
-Confidence Scoring
-↓
-Crash Detection
-↓
-Snapshot Capture
-↓
-Backend API
-↓
-Cloudinary Upload
-↓
-WhatsApp Alert
-````
-
----
-
-## 📸 Features
-
-* ✅ Real-time crash detection
-* ✅ AI-based posture & movement analysis
-* ✅ Confidence scoring system
-* ✅ Snapshot capture with overlay
-* ✅ Cloud image storage
-* ✅ WhatsApp alert with image
-* ✅ Simulated location integration
-
----
-
-## 🔐 Security
-
-* API keys stored using environment variables (`.env`)
-* Sensitive data excluded via `.gitignore`
-
----
-
-## 🚀 How to Run
-
-### 1. Clone repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/guardian-eye-crash-detection.git
-cd guardian-eye-crash-detection
+```
+CCTV Feed (4 cameras)
+       │
+       ▼
+TensorFlow.js MoveNet  ──►  17 Keypoints per person
+       │
+       ▼
+Posture Analysis       ──►  Body angle from shoulder/hip midpoints
+       │
+       ▼
+Movement Analysis      ──►  Avg displacement across 8-frame buffer
+       │
+       ▼
+Confidence Score       ──►  Posture + Movement + Stability
+       │
+  ≥ 70% + 1.5s still
+       │
+       ▼
+🚨 Crash Detected
+       │
+  ┌────┴────────────────┐
+  ▼                     ▼
+Snapshot             WhatsApp Alert
+(Cloudinary CDN)     (Twilio API)
 ```
 
 ---
+
+## 🏗️ Tech Stack
+
+**Frontend**
+- HTML / CSS / JavaScript (no framework)
+- TensorFlow.js `v4.10.0`
+- `@tensorflow-models/pose-detection` `v2.1.3` — MoveNet Lightning
+- Canvas API — skeleton overlay rendering
+- Web Audio API — alert beep
+
+**Backend**
+- Node.js + Express
+- Twilio API — WhatsApp messaging
+- Cloudinary — crash snapshot hosting
+- dotenv — environment config
+
+**Deployment**
+- Render.com (free tier)
+- GitHub — version control
+
+---
+
+## 📁 Project Structure
+
+```
+guardian-eye/
+├── index.html        # 4-camera UI layout
+├── script.js         # AI detection logic (4 parallel loops)
+├── style.css         # Dark blue cyberpunk theme
+├── server.js         # Express backend — /send-alert route
+├── package.json
+├── .env              # API keys (never commit this!)
+└── .gitignore
+```
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone the repo
+
+```bash
+git clone https://github.com/M-A-H-I-S-H-A/guardian-eye-crash-detection.git
+cd guardian-eye-crash-detection
+```
 
 ### 2. Install dependencies
 
@@ -195,73 +113,110 @@ cd guardian-eye-crash-detection
 npm install
 ```
 
----
+### 3. Set up environment variables
 
-### 3. Create `.env` file
+Create a `.env` file in the root:
 
 ```env
-TWILIO_SID=your_sid
-TWILIO_AUTH=your_auth_token
-
-CLOUDINARY_CLOUD=your_cloud_name
-CLOUDINARY_KEY=your_api_key
-CLOUDINARY_SECRET=your_api_secret
+TWILIO_SID=your_twilio_account_sid
+TWILIO_AUTH=your_twilio_auth_token
+CLOUDINARY_CLOUD=your_cloudinary_cloud_name
+CLOUDINARY_KEY=your_cloudinary_api_key
+CLOUDINARY_SECRET=your_cloudinary_api_secret
 ```
 
----
-
-### 4. Run backend
+### 4. Run the server
 
 ```bash
 node server.js
 ```
 
----
+### 5. Open the app
 
-### 5. Open frontend
-
-Open `index.html` in browser
+Visit `http://localhost:3000` in your browser. Click **LOAD** on any camera slot to upload a video and start detection.
 
 ---
 
-## 🎯 Future Enhancements (Planned)
+## 🔍 Detection Algorithm
 
-* 🔥 Fire / Smoke detection
-* 🪑 Unconscious detection (non-horizontal cases)
-* 🎥 Multi-camera monitoring system
-* 📊 Dashboard with alert logs & analytics
+### Posture Detection
+Uses the angle between shoulder midpoint and hip midpoint. If the body axis angle is less than **35°** from horizontal, the person is classified as lying down.
 
----
+### Movement Detection
+Computes average pixel displacement across all visible keypoints between consecutive frames. Smoothed over a **rolling 8-frame buffer** to prevent jitter false-positives.
 
-## 💡 Key Innovation
+### Confidence Scoring
 
-This system goes beyond simple detection by combining pose estimation, temporal analysis, and real-time communication to create a deployable emergency response solution.
+| Signal | Weight | Condition |
+|---|---|---|
+| Horizontal Posture | +50% | Body angle < 35° |
+| No Movement | +40% | Avg displacement < 3.5px for 1.5s+ |
+| Detection Stability | +10% | MoveNet keypoint score quality |
+| **Floor (crash confirmed)** | **85–95%** | Both posture + movement triggered |
 
----
-
-## 👩‍💻 Author
-
-Mahisha Parameshwari NM
-
----
-
-## 📌 Note
-
-This project is a prototype designed for hackathon demonstration and can be extended into a real-world smart surveillance system.
-
-````
+Alert fires when confidence ≥ **70%** and person has been motionless for ≥ **1.5 seconds**.
 
 ---
 
-# 🚀 DONE
+## ⚙️ Configuration
 
-Now just:
+You can tune these constants in `script.js`:
 
-```bash
-git add README.md
-git commit -m "Final README"
-git push
-````
+```javascript
+const HORIZONTAL_ANGLE_MAX = 35;    // degrees — body angle threshold
+const MOVEMENT_THRESHOLD   = 3.5;   // px/keypoint — still threshold
+const MOTIONLESS_SEC       = 1.5;   // seconds motionless before alert
+const FRAME_BUFFER_SIZE    = 8;     // frames for displacement smoothing
+const VOTE_BUFFER_SIZE     = 5;     // frames for posture/movement voting
+const MIN_KP_SCORE         = 0.25;  // minimum MoveNet keypoint confidence
+```
+
+---
+
+## 🌐 Deployment (Render)
+
+1. Push your code to GitHub
+2. Go to [render.com](https://render.com) → **New Web Service**
+3. Connect your GitHub repo
+4. Set:
+   - **Build Command:** `npm install`
+   - **Start Command:** `node server.js`
+5. Add all `.env` variables under the **Environment** tab
+6. Deploy 🚀
+
+---
+
+## 📲 WhatsApp Alert Setup
+
+This project uses **Twilio Sandbox** for WhatsApp:
+
+1. Sign up at [twilio.com](https://twilio.com)
+2. Enable the WhatsApp Sandbox
+3. Send `join <your-sandbox-word>` from your WhatsApp to `+1 415 523 8886`
+4. Add your Twilio credentials to `.env`
+
+Crash snapshots are uploaded to **Cloudinary** before being sent — Twilio requires a public URL for media attachments.
+
+---
+
+## 🔒 Security Notes
+
+- **Never commit your `.env` file** — it contains API keys
+- Make sure `.gitignore` includes `.env`
+- The Twilio sandbox number is public — switch to a dedicated Twilio number for production use
+
+---
+
+## 📍 Simulated Location
+
+This demo uses **Anna Salai, Chennai** as a simulated CCTV location:
+- GPS: `13.0600° N, 80.2492° E`
+
+---
+
+## 🙋 Author
+
+**Mahisha Parameshwari NM** — [@M-A-H-I-S-H-A](https://github.com/M-A-H-I-S-H-A)
 
 ---
 
