@@ -6,10 +6,12 @@ console.log("API SECRET:", process.env.CLOUDINARY_SECRET);
 const express = require("express");
 const cors = require("cors");
 const twilio = require("twilio");
+const path = require("path");
 
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
+app.use(express.static(path.join(__dirname)));
 
 const cloudinary = require("cloudinary").v2;
 
@@ -58,5 +60,5 @@ Location: Anna Salai (Simulated)`,
     }
 });
 
-app.listen(3000, () => console.log("Server running on port 3000"));
-setInterval(() => {}, 1000);
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
