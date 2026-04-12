@@ -29,7 +29,6 @@
       </div>
     </div>
     <div class="header-right">
-      <!-- [PART 3: STATUS INDICATORS] Location placeholder -->
       <div class="location-badge">
         <svg viewBox="0 0 16 16" fill="none" width="12" height="12"><circle cx="8" cy="6" r="3" stroke="#00d4ff" stroke-width="1.5"/><path d="M8 2C5.79 2 4 3.79 4 6c0 3.5 4 8 4 8s4-4.5 4-8c0-2.21-1.79-4-4-4z" stroke="#00d4ff" stroke-width="1.2"/></svg>
         Location: Anna Salai (Simulated)
@@ -41,48 +40,141 @@
     </div>
   </header>
 
-  <!-- MAIN LAYOUT: 3 columns on wide screen -->
+  <!-- MAIN LAYOUT: video grid | stats | alert -->
   <main>
 
-    <!-- LEFT: VIDEO + CANVAS -->
+    <!-- LEFT: 4-CAMERA GRID — each with its own upload + canvas -->
     <section class="video-panel">
-      <div class="panel-label">CCTV FEED — CAMERA 04 / ANNA SALAI</div>
+      <div class="panel-label">CCTV FEED — ANNA SALAI NETWORK</div>
 
-      <div class="video-wrapper" id="videoWrapper">
-        <!-- Upload state -->
-        <div class="upload-zone" id="uploadZone">
-          <div class="upload-icon">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="4" y="4" width="40" height="40" rx="4" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="4 3"/>
-              <circle cx="24" cy="20" r="6" stroke="#00d4ff" stroke-width="1.5"/>
-              <path d="M10 38c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
+      <div class="camera-grid">
+
+        <!-- CAM 1 -->
+        <div class="camera-slot" id="slot0">
+          <div class="cam-header">
+            <span class="cam-id">CAM-01</span>
+            <span class="cam-status-dot" id="camDot0"></span>
+            <span class="cam-status-label" id="camLabel0">STANDBY</span>
+            <label class="cam-upload-btn" for="upload0" title="Load video">
+              <svg viewBox="0 0 16 16" fill="none" width="12" height="12"><rect x="2" y="10" width="12" height="1.5" rx="0.75" fill="#00d4ff"/><path d="M8 2v7M5 6l3-3 3 3" stroke="#00d4ff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              LOAD
+            </label>
+            <input type="file" id="upload0" accept="video/*" hidden />
           </div>
-          <p class="upload-title">UPLOAD CCTV FOOTAGE</p>
-          <p class="upload-sub">Simulated feed for crash detection demo</p>
-          <label class="upload-btn" for="videoInput">SELECT VIDEO FILE</label>
-          <input type="file" id="videoInput" accept="video/*" hidden />
+          <div class="cam-view">
+            <video id="vid0" muted playsinline></video>
+            <canvas id="canvas0"></canvas>
+            <div class="cam-empty" id="empty0">
+              <svg viewBox="0 0 48 48" fill="none" width="32" height="32"><rect x="6" y="10" width="36" height="28" rx="3" stroke="#4a6a80" stroke-width="1.5"/><circle cx="24" cy="24" r="6" stroke="#4a6a80" stroke-width="1.5"/></svg>
+              <span>Click LOAD to upload video</span>
+            </div>
+            <!-- corner brackets -->
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+            <div class="scanline"></div>
+          </div>
+          <div class="cam-controls" id="ctrl0" style="display:none">
+            <button class="ctrl-btn play-btn" data-cam="0">▶ PLAY</button>
+            <button class="ctrl-btn" id="restart0">↺</button>
+            <span class="cam-time" id="time0">0.00s</span>
+            <span class="cam-fps" id="fps0">— fps</span>
+          </div>
         </div>
 
-        <!-- Video + overlay canvas -->
-        <video id="videoEl" playsinline muted style="display:none"></video>
-        <canvas id="overlayCanvas" style="display:none"></canvas>
+        <!-- CAM 2 -->
+        <div class="camera-slot" id="slot1">
+          <div class="cam-header">
+            <span class="cam-id">CAM-02</span>
+            <span class="cam-status-dot" id="camDot1"></span>
+            <span class="cam-status-label" id="camLabel1">STANDBY</span>
+            <label class="cam-upload-btn" for="upload1" title="Load video">
+              <svg viewBox="0 0 16 16" fill="none" width="12" height="12"><rect x="2" y="10" width="12" height="1.5" rx="0.75" fill="#00d4ff"/><path d="M8 2v7M5 6l3-3 3 3" stroke="#00d4ff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              LOAD
+            </label>
+            <input type="file" id="upload1" accept="video/*" hidden />
+          </div>
+          <div class="cam-view">
+            <video id="vid1" muted playsinline></video>
+            <canvas id="canvas1"></canvas>
+            <div class="cam-empty" id="empty1">
+              <svg viewBox="0 0 48 48" fill="none" width="32" height="32"><rect x="6" y="10" width="36" height="28" rx="3" stroke="#4a6a80" stroke-width="1.5"/><circle cx="24" cy="24" r="6" stroke="#4a6a80" stroke-width="1.5"/></svg>
+              <span>Click LOAD to upload video</span>
+            </div>
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+            <div class="scanline"></div>
+          </div>
+          <div class="cam-controls" id="ctrl1" style="display:none">
+            <button class="ctrl-btn play-btn" data-cam="1">▶ PLAY</button>
+            <button class="ctrl-btn" id="restart1">↺</button>
+            <span class="cam-time" id="time1">0.00s</span>
+            <span class="cam-fps" id="fps1">— fps</span>
+          </div>
+        </div>
 
-        <!-- Scanline overlay -->
-        <div class="scanline"></div>
-        <!-- Corner brackets -->
-        <div class="corner tl"></div>
-        <div class="corner tr"></div>
-        <div class="corner bl"></div>
-        <div class="corner br"></div>
-      </div>
+        <!-- CAM 3 -->
+        <div class="camera-slot" id="slot2">
+          <div class="cam-header">
+            <span class="cam-id">CAM-03</span>
+            <span class="cam-status-dot" id="camDot2"></span>
+            <span class="cam-status-label" id="camLabel2">STANDBY</span>
+            <label class="cam-upload-btn" for="upload2" title="Load video">
+              <svg viewBox="0 0 16 16" fill="none" width="12" height="12"><rect x="2" y="10" width="12" height="1.5" rx="0.75" fill="#00d4ff"/><path d="M8 2v7M5 6l3-3 3 3" stroke="#00d4ff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              LOAD
+            </label>
+            <input type="file" id="upload2" accept="video/*" hidden />
+          </div>
+          <div class="cam-view">
+            <video id="vid2" muted playsinline></video>
+            <canvas id="canvas2"></canvas>
+            <div class="cam-empty" id="empty2">
+              <svg viewBox="0 0 48 48" fill="none" width="32" height="32"><rect x="6" y="10" width="36" height="28" rx="3" stroke="#4a6a80" stroke-width="1.5"/><circle cx="24" cy="24" r="6" stroke="#4a6a80" stroke-width="1.5"/></svg>
+              <span>Click LOAD to upload video</span>
+            </div>
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+            <div class="scanline"></div>
+          </div>
+          <div class="cam-controls" id="ctrl2" style="display:none">
+            <button class="ctrl-btn play-btn" data-cam="2">▶ PLAY</button>
+            <button class="ctrl-btn" id="restart2">↺</button>
+            <span class="cam-time" id="time2">0.00s</span>
+            <span class="cam-fps" id="fps2">— fps</span>
+          </div>
+        </div>
 
-      <!-- Video controls -->
-      <div class="video-controls" id="videoControls" style="display:none">
-        <button id="playBtn" class="ctrl-btn">▶ PLAY</button>
-        <button id="restartBtn" class="ctrl-btn">↺ RESTART</button>
-        <div class="ctrl-info" id="frameInfo">TIME: 0.00s</div>
-      </div>
+        <!-- CAM 4 -->
+        <div class="camera-slot" id="slot3">
+          <div class="cam-header">
+            <span class="cam-id">CAM-04</span>
+            <span class="cam-status-dot" id="camDot3"></span>
+            <span class="cam-status-label" id="camLabel3">STANDBY</span>
+            <label class="cam-upload-btn" for="upload3" title="Load video">
+              <svg viewBox="0 0 16 16" fill="none" width="12" height="12"><rect x="2" y="10" width="12" height="1.5" rx="0.75" fill="#00d4ff"/><path d="M8 2v7M5 6l3-3 3 3" stroke="#00d4ff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              LOAD
+            </label>
+            <input type="file" id="upload3" accept="video/*" hidden />
+          </div>
+          <div class="cam-view">
+            <video id="vid3" muted playsinline></video>
+            <canvas id="canvas3"></canvas>
+            <div class="cam-empty" id="empty3">
+              <svg viewBox="0 0 48 48" fill="none" width="32" height="32"><rect x="6" y="10" width="36" height="28" rx="3" stroke="#4a6a80" stroke-width="1.5"/><circle cx="24" cy="24" r="6" stroke="#4a6a80" stroke-width="1.5"/></svg>
+              <span>Click LOAD to upload video</span>
+            </div>
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+            <div class="scanline"></div>
+          </div>
+          <div class="cam-controls" id="ctrl3" style="display:none">
+            <button class="ctrl-btn play-btn" data-cam="3">▶ PLAY</button>
+            <button class="ctrl-btn" id="restart3">↺</button>
+            <span class="cam-time" id="time3">0.00s</span>
+            <span class="cam-fps" id="fps3">— fps</span>
+          </div>
+        </div>
+
+      </div><!-- /camera-grid -->
     </section>
 
     <!-- MIDDLE: STATS + LOG -->
@@ -101,19 +193,22 @@
             <span class="stat-val" id="modelStatus">Loading...</span>
           </div>
           <div class="stat-row">
-            <span class="stat-key">Keypoints</span>
-            <span class="stat-val" id="keypointCount">—</span>
+            <span class="stat-key">Detectors</span>
+            <span class="stat-val" id="detectorCount">0 / 4</span>
           </div>
           <div class="stat-row">
-            <span class="stat-key">FPS</span>
-            <span class="stat-val" id="fpsVal">—</span>
+            <span class="stat-key">Active Cams</span>
+            <span class="stat-val" id="activeCams">0</span>
           </div>
         </div>
       </div>
 
-      <!-- [PART 3: STATUS INDICATORS] Live detection stats -->
+      <!-- Active camera live stats (shows whichever cam last had activity) -->
       <div class="info-card" id="detectionCard">
-        <div class="card-header">LIVE DETECTION</div>
+        <div class="card-header">
+          LIVE DETECTION
+          <span class="active-cam-badge" id="activeCamBadge">—</span>
+        </div>
         <div class="card-body">
           <div class="stat-row">
             <span class="stat-key">Person Detected</span>
@@ -148,7 +243,6 @@
             <span class="stat-key">Motionless For</span>
             <span class="stat-val" id="motionlessTime">—</span>
           </div>
-          <!-- [PART 1 FIX C: CONFIDENCE] Confidence with breakdown bar -->
           <div class="stat-row">
             <span class="stat-key">Confidence</span>
             <div class="stat-indicator-wrap">
@@ -165,6 +259,29 @@
         </div>
       </div>
 
+      <!-- Per-camera crash status grid -->
+      <div class="info-card">
+        <div class="card-header">CAMERA STATUS</div>
+        <div class="card-body cam-status-grid">
+          <div class="cam-status-item" id="camStat0">
+            <span class="csItem-id">CAM-01</span>
+            <span class="csItem-state" id="csState0">STANDBY</span>
+          </div>
+          <div class="cam-status-item" id="camStat1">
+            <span class="csItem-id">CAM-02</span>
+            <span class="csItem-state" id="csState1">STANDBY</span>
+          </div>
+          <div class="cam-status-item" id="camStat2">
+            <span class="csItem-id">CAM-03</span>
+            <span class="csItem-state" id="csState2">STANDBY</span>
+          </div>
+          <div class="cam-status-item" id="camStat3">
+            <span class="csItem-id">CAM-04</span>
+            <span class="csItem-state" id="csState3">STANDBY</span>
+          </div>
+        </div>
+      </div>
+
       <!-- Log -->
       <div class="info-card log-card">
         <div class="card-header">DETECTION LOG</div>
@@ -176,7 +293,6 @@
     </section>
 
     <!-- RIGHT: ALERT PANEL + SNAPSHOT -->
-    <!-- [PART 2: ALERT SYSTEM] Alert panel -->
     <section class="alert-panel" id="alertPanel">
 
       <!-- Alert box -->
@@ -187,7 +303,7 @@
         </div>
         <div class="alert-body">
           <div class="alert-row">
-            <span>Camera</span><span>CAM-04 / Anna Salai</span>
+            <span>Camera</span><span id="alertCamera">—</span>
           </div>
           <div class="alert-row">
             <span>Confidence</span><span id="alertConfidence">—</span>
@@ -207,10 +323,13 @@
           <div class="alert-action">
             📲 WHATSAPP ALERT → +91 638228698
           </div>
+          <div id="incidentLog" style="color:white; margin-top:10px;">
+            <h3 style="font-size:11px;letter-spacing:1px;color:#4a6a80;margin-bottom:6px;">INCIDENT HISTORY</h3>
+          </div>
         </div>
       </div>
 
-      <!-- [PART 2: CAPTURE SNAPSHOT] Snapshot preview box -->
+      <!-- Snapshot preview box -->
       <div class="snapshot-card" id="snapshotCard">
         <div class="card-header">
           CRASH SNAPSHOT
@@ -229,35 +348,29 @@
         </div>
       </div>
 
-      <!-- Score breakdown card — shown after crash -->
+      <!-- Score breakdown card -->
       <div class="info-card score-card" id="scoreCard" style="display:none">
         <div class="card-header">CONFIDENCE BREAKDOWN</div>
         <div class="card-body">
           <div class="score-row">
             <span class="score-label">Horizontal Posture</span>
-            <div class="score-bar-wrap">
-              <div class="score-bar posture-bar" id="scorePosture"></div>
-            </div>
+            <div class="score-bar-wrap"><div class="score-bar posture-bar" id="scorePosture"></div></div>
             <span class="score-pts" id="ptsPosture">+0%</span>
           </div>
           <div class="score-row">
             <span class="score-label">No Movement (2s+)</span>
-            <div class="score-bar-wrap">
-              <div class="score-bar movement-bar" id="scoreMovement"></div>
-            </div>
+            <div class="score-bar-wrap"><div class="score-bar movement-bar" id="scoreMovement"></div></div>
             <span class="score-pts" id="ptsMovement">+0%</span>
           </div>
           <div class="score-row">
             <span class="score-label">Detection Stability</span>
-            <div class="score-bar-wrap">
-              <div class="score-bar stability-bar" id="scoreStability"></div>
-            </div>
+            <div class="score-bar-wrap"><div class="score-bar stability-bar" id="scoreStability"></div></div>
             <span class="score-pts" id="ptsStability">+0%</span>
           </div>
         </div>
       </div>
 
-      <!-- Standby message when no crash -->
+      <!-- Standby message -->
       <div class="standby-msg" id="standbyMsg">
         <svg viewBox="0 0 48 48" fill="none" width="40" height="40">
           <circle cx="24" cy="24" r="20" stroke="#4a6a80" stroke-width="1.5"/>
@@ -267,18 +380,19 @@
         <span class="standby-sub">Will activate on crash detection</span>
       </div>
 
-      <!-- [FALLBACK] Guaranteed crash result display — shown on crash regardless of other features -->
+      <!-- Fallback result display -->
       <div id="fallbackResult" style="display:none"></div>
 
     </section>
 
   </main>
 
-  <!-- [PART 2: SIMULATE NOTIFICATION] Overlay popup for crash alert -->
+  <!-- Crash popup overlay -->
   <div class="crash-popup" id="crashPopup">
     <div class="popup-inner">
       <div class="popup-icon">🚨</div>
       <div class="popup-title">CRASH DETECTED</div>
+      <div class="popup-cam" id="popupCam">—</div>
       <div class="popup-conf" id="popupConf">Confidence: —</div>
       <div class="popup-loc">📍 Anna Salai (Simulated)</div>
       <button class="popup-close" id="popupClose">ACKNOWLEDGE</button>
