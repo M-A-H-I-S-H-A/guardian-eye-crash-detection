@@ -92,7 +92,7 @@ guardian-eye/
 ├── style.css         # Dark blue cyberpunk theme
 ├── server.js         # Express backend — /send-alert route
 ├── package.json
-├── .env              # API keys (never commit this!)
+├── .env              
 └── .gitignore
 ```
 
