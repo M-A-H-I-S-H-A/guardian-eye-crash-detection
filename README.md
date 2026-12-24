@@ -1,123 +1,110 @@
-# 👁️ Guardian Eye — AI Crash Detection System
+# Guardian Eye: AI That Spots Crash Victims on CCTV
 
-## Website: https://guardian-eye-crash-detection.onrender.com (deploying using render)
+**Road Safety Hackathon 2027 | Theme 03: Emergency Care that Saves Crash Victims**
 
-> Real-time road accident detection using computer vision, pose estimation, and instant WhatsApp alerting — running entirely in the browser.
+Guardian Eye watches CCTV video, spots an injured person on the road, and sends a WhatsApp alert with a photo and location within seconds.
 
-![Status](https://img.shields.io/badge/status-live-brightgreen)
-![Model](https://img.shields.io/badge/model-MoveNet%20Lightning-00d4ff)
-![Stack](https://img.shields.io/badge/stack-Node.js%20%2B%20TensorFlow.js-blue)
-![Deploy](https://img.shields.io/badge/deployed%20on-Render-purple)
+![Four camera view with a detected victim](screenshots/SCREENSHOTS%20OF%20GUARDIAN%20EYE%20WEB/Screenshot%202026-04-12%20091527.png)
 
 ---
 
-## 📸 Preview
+## 1. Theme and Problem
 
-> Guardian Eye monitors up to 4 CCTV feeds simultaneously, detects crash posture using AI skeleton tracking, and dispatches a WhatsApp alert with a snapshot — all in real time.
+**Theme 03: Emergency Care that Saves Crash Victims**
+
+A biker crashes alone at 2am on a dark road. He is unconscious and nobody is around. A CCTV camera records it all, but no one is watching the screen.
+
+- 1,77,175 people died on Indian roads in 2024 (MoRTH).
+- Deaths per 100 accidents rose from 21.6 in 2005 to 36.3 in 2024 (MoRTH).
+- 50% of those killed could be saved with timely care (Law Commission of India, 201st Report).
+
+**The gap:** the camera sees the victim, but nobody is told.
+
+**Who we protect:** two-wheeler riders and pedestrians, who make up 66.8% of road deaths, on roads with a camera but few people around.
 
 ---
 
-## ✨ Features
+## 2. Solution Overview
 
-| Feature | Description |
+Guardian Eye looks for the **injured person**, not the damaged vehicle. A rider who falls alone may leave no vehicle collision to detect.
+
+| Feature | What it does |
 |---|---|
-| 🎥 **4-Camera Parallel Detection** | Each camera runs its own independent MoveNet detector and RAF loop |
-| 🧍 **Pose Estimation** | MoveNet Lightning — 17 keypoints tracked per person |
-| 📐 **Angle-Based Posture Analysis** | Body angle < 35° = horizontal = crash posture |
-| 🛑 **Motionless Detection** | Smoothed over 8-frame buffer — 1.5s still triggers alert |
-| 🔥 **Fire Detection** | Pixel-level red/orange color analysis on canvas |
-| 🪑 **Unconscious Person Detection** | Upright + motionless for 2s+ triggers alert |
-| 📊 **Confidence Scoring** | Posture (+50%) + Movement (+40%) + Stability (+10%) |
-| 📸 **Crash Snapshot** | Auto-captures frame with overlay, watermark, downloadable |
-| 📲 **WhatsApp Alert** | Sends snapshot + details via Twilio + Cloudinary |
-| 🔄 **Auto-Reset** | System resumes monitoring 8 seconds after alert |
+| 4 camera views | Each camera has its own AI detector |
+| Lying victim detection | Finds a person lying on the road |
+| Slumped victim detection | Finds a person who is upright but not moving |
+| Fire detection | Looks for flame-coloured pixels when no person is seen |
+| Crash photo | Saves the frame with the victim marked |
+| WhatsApp alert | Sends the photo, location and confidence score |
+| Incident log | Lists every alert with camera and time |
+
+**Who it is for:** police control rooms, highway and toll operators, and smart city command centres. A person checks the photo and makes the final decision.
 
 ---
 
-## 🧠 How It Works
+## 3. How It Works
 
 ```
-CCTV Feed (4 cameras)
-       │
-       ▼
-TensorFlow.js MoveNet  ──►  17 Keypoints per person
-       │
-       ▼
-Posture Analysis       ──►  Body angle from shoulder/hip midpoints
-       │
-       ▼
-Movement Analysis      ──►  Avg displacement across 8-frame buffer
-       │
-       ▼
-Confidence Score       ──►  Posture + Movement + Stability
-       │
-  ≥ 70% + 1.5s still
-       │
-       ▼
-🚨 Crash Detected
-       │
-  ┌────┴────────────────┐
-  ▼                     ▼
-Snapshot             WhatsApp Alert
-(Cloudinary CDN)     (Twilio API)
+CCTV video (up to 4 cameras)
+        |
+        v
+MoveNet AI finds 17 body points
+        |
+        v
+Posture and time checks
+        |
+        v
+Confidence score
+        |
+        v
+Crash photo  -->  Cloudinary  -->  WhatsApp alert (Twilio)
 ```
 
----
+### Alert rules
 
-## 🏗️ Tech Stack
+| Check | Rule |
+|---|---|
+| Lying down | Body angle under 35°, held for 1.5 seconds |
+| Sitting or slumped | Upright but still for 2 seconds |
+| Steady reading | Posture is voted over 5 video frames |
+| Score needed | 70% or more for a lying person |
 
-**Frontend**
-- HTML / CSS / JavaScript (no framework)
-- TensorFlow.js `v4.10.0`
-- `@tensorflow-models/pose-detection` `v2.1.3` — MoveNet Lightning
-- Canvas API — skeleton overlay rendering
-- Web Audio API — alert beep
+The confidence score is a rule-based score built from posture, time and how clearly the AI sees the body. It is not an accuracy figure.
 
-**Backend**
-- Node.js + Express
-- Twilio API — WhatsApp messaging
-- Cloudinary — crash snapshot hosting
-- dotenv — environment config
+The limits are set at the top of `script.js`, so they can be tuned for each road.
 
-**Deployment**
-- Render.com (free tier)
-- GitHub — version control
+### Built with
 
----
+- **Detection:** TensorFlow.js 4.10.0 and MoveNet Lightning, running in the browser with no GPU server
+- **Frontend:** HTML, CSS, JavaScript, Canvas API, Web Audio API
+- **Server:** Node.js and Express
+- **Alerts:** Twilio WhatsApp API, with photos hosted on Cloudinary
 
-## 📁 Project Structure
+### Files
 
 ```
-guardian-eye/
-├── index.html        # 4-camera UI layout
-├── script.js         # AI detection logic (4 parallel loops)
-├── style.css         # Dark blue cyberpunk theme
-├── server.js         # Express backend — /send-alert route
-├── package.json
-├── .env              
-└── .gitignore
+index.html     4-camera screen
+script.js      AI detection and alert rules
+style.css      Design
+server.js      Server and WhatsApp alert
+screenshots/   Prototype screenshots
 ```
 
 ---
 
-## 🚀 Getting Started
+## 4. Setup and Run
 
-### 1. Clone the repo
+You need Node.js, a Twilio account and a Cloudinary account.
+
+**1. Get the code**
 
 ```bash
 git clone https://github.com/M-A-H-I-S-H-A/guardian-eye-crash-detection.git
 cd guardian-eye-crash-detection
-```
-
-### 2. Install dependencies
-
-```bash
 npm install
 ```
 
-### 3. Set up environment variables
-
-Create a `.env` file in the root:
+**2. Create a `.env` file** in the main folder:
 
 ```env
 TWILIO_SID=your_twilio_account_sid
@@ -127,98 +114,72 @@ CLOUDINARY_KEY=your_cloudinary_api_key
 CLOUDINARY_SECRET=your_cloudinary_api_secret
 ```
 
-### 4. Run the server
+**3. Set up WhatsApp**
+
+- Turn on the WhatsApp Sandbox in Twilio.
+- Send the join message from the phone that will get alerts.
+- Put that phone number in the `to:` line of `server.js`.
+
+**4. Start it**
 
 ```bash
 node server.js
 ```
 
-### 5. Open the app
+Open `http://localhost:3000`, click **LOAD** on a camera, choose a video and press **PLAY**. After an alert, press **PLAY** to resume that camera.
 
-Visit `http://localhost:3000` in your browser. Click **LOAD** on any camera slot to upload a video and start detection.
+**Online preview:** https://guardian-eye-crash-detection.onrender.com shows the screen and detection. WhatsApp alerts work when the project is run locally with the steps above.
 
 ---
 
-## 🔍 Detection Algorithm
+## 5. Data and Components
 
-### Posture Detection
-Uses the angle between shoulder midpoint and hip midpoint. If the body axis angle is less than **35°** from horizontal, the person is classified as lying down.
+- **AI model:** MoveNet SinglePose Lightning, pre-trained by Google. No extra training was done.
+- **Test videos:** CCTV-style clips generated with PixVerse AI.
+- **Location:** simulated as Anna Salai, Chennai (13.0600° N, 80.2492° E).
+- **Rough cost:** no new cameras where CCTV exists, and about ₹50,000 for one computer per 4 cameras (estimate). Messages and photo storage are pay per use.
 
-### Movement Detection
-Computes average pixel displacement across all visible keypoints between consecutive frames. Smoothed over a **rolling 8-frame buffer** to prevent jitter false-positives.
+---
 
-### Confidence Scoring
+## 6. Results
 
-| Signal | Weight | Condition |
+Prototype runs on CCTV-style test clips:
+
+| Test clip | Result | Score shown |
 |---|---|---|
-| Horizontal Posture | +50% | Body angle < 35° |
-| No Movement | +40% | Avg displacement < 3.5px for 1.5s+ |
-| Detection Stability | +10% | MoveNet keypoint score quality |
-| **Floor (crash confirmed)** | **85–95%** | Both posture + movement triggered |
+| Rider lying on the road at night | Alert raised, WhatsApp photo received | 94% |
+| Rider slumped beside a bike | Alert raised | 92% |
+| Truck on fire | Alert raised, WhatsApp photo received | 95% |
 
-Alert fires when confidence ≥ **70%** and person has been motionless for ≥ **1.5 seconds**.
+![WhatsApp alerts received from the prototype](screenshots/SCREENSHOTS%20OF%20GUARDIAN%20EYE%20WEB/Screenshot%202026-04-12%20091428.png)
 
----
+**Where it can fail, and what comes next**
 
-## ⚙️ Configuration
-
-You can tune these constants in `script.js`:
-
-```javascript
-const HORIZONTAL_ANGLE_MAX = 35;    // degrees — body angle threshold
-const MOVEMENT_THRESHOLD   = 3.5;   // px/keypoint — still threshold
-const MOTIONLESS_SEC       = 1.5;   // seconds motionless before alert
-const FRAME_BUFFER_SIZE    = 8;     // frames for displacement smoothing
-const VOTE_BUFFER_SIZE     = 5;     // frames for posture/movement voting
-const MIN_KP_SCORE         = 0.25;  // minimum MoveNet keypoint confidence
-```
+- It tracks one person per camera. Multi-person tracking is next.
+- A person resting or standing very still can trigger an alert, so a person checks each photo.
+- Testing on real road footage, at night and in rain, is the next step before a pilot.
 
 ---
 
-## 🌐 Deployment (Render)
+## 7. Demo and Pitch Links
 
-1. Push your code to GitHub
-2. Go to [render.com](https://render.com) → **New Web Service**
-3. Connect your GitHub repo
-4. Set:
-   - **Build Command:** `npm install`
-   - **Start Command:** `node server.js`
-5. Add all `.env` variables under the **Environment** tab
-6. Deploy 🚀
+- **Demo video:** PASTE_VIDEO_LINK_HERE
+- **Pitch deck:** PASTE_PITCH_DECK_LINK_HERE
 
 ---
 
-## 📲 WhatsApp Alert Setup
+## 8. Team
 
-This project uses **Twilio Sandbox** for WhatsApp:
+**Mahisha Parameshwari NM**  built the AI detection, web app, server and alerts.
+B.Tech AI and Data Science, Rajalakshmi Engineering College, Chennai | [@M-A-H-I-S-H-A](https://github.com/M-A-H-I-S-H-A)
 
-1. Sign up at [twilio.com](https://twilio.com)
-2. Enable the WhatsApp Sandbox
-3. Send `join <your-sandbox-word>` from your WhatsApp to `+1 415 523 8886`
-4. Add your Twilio credentials to `.env`
-
-Crash snapshots are uploaded to **Cloudinary** before being sent — Twilio requires a public URL for media attachments.
+This prototype won a solo hackathon in April 2026.
 
 ---
 
-## 🔒 Security Notes
+## Credits and Sources
 
-- **Never commit your `.env` file** — it contains API keys
-- Make sure `.gitignore` includes `.env`
-- The Twilio sandbox number is public — switch to a dedicated Twilio number for production use
-
----
-
-## 📍 Simulated Location
-
-This demo uses **Anna Salai, Chennai** as a simulated CCTV location:
-- GPS: `13.0600° N, 80.2492° E`
-
----
-
-## 🙋 Author
-
-**Mahisha Parameshwari NM** — [@M-A-H-I-S-H-A](https://github.com/M-A-H-I-S-H-A)
-
----
-
+- [TensorFlow.js](https://www.tensorflow.org/js) and MoveNet by Google
+- Node.js, Express, Twilio, Cloudinary, PixVerse AI
+- Ministry of Road Transport and Highways, *Road Accidents in India 2024*
+- Law Commission of India, 201st Report
