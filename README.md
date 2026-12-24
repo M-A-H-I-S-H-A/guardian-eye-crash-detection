@@ -163,8 +163,8 @@ Prototype runs on CCTV-style test clips:
 
 ## 7. Demo and Pitch Links
 
-- **Demo video:** PASTE_VIDEO_LINK_HERE
-- **Pitch deck:** PASTE_PITCH_DECK_LINK_HERE
+- **Demo video:** https://drive.google.com/file/d/1wYD5LZ3i6mXAYLBO80D4k9R2adNQiZaf/view?usp=sharing
+- **Pitch deck:** https://drive.google.com/file/d/1hyipwaFxRh_n-C6dMtKZQ0lGh42bsM3-/view?usp=sharing
 
 ---
 
@@ -172,8 +172,6 @@ Prototype runs on CCTV-style test clips:
 
 **Mahisha Parameshwari NM**  built the AI detection, web app, server and alerts.
 B.Tech AI and Data Science, Rajalakshmi Engineering College, Chennai | [@M-A-H-I-S-H-A](https://github.com/M-A-H-I-S-H-A)
-
-This prototype won a solo hackathon in April 2026.
 
 ---
 
